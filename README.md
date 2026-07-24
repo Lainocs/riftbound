@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Riftbound Collection
 
-## Getting Started
+Suivi personnel de collection de cartes Riftbound (TCG League of Legends) : grille filtrable de tout le catalogue, avec un toggle possédée / foil par carte.
 
-First, run the development server:
+## Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- Next.js (App Router) + Tailwind v4, déployable en un clic sur Vercel
+- Postgres (Vercel Postgres / intégration Neon) via [Drizzle ORM](https://orm.drizzle.team/)
+- Catalogue de cartes sourcé depuis l'API publique [Riftcodex](https://riftcodex.com/) (pas d'appel à chaque requête utilisateur — voir plus bas)
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup local
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Installer les dépendances : `npm install`
+2. Copier `.env.example` en `.env.local` et renseigner `POSTGRES_URL` (une base Postgres locale ou une base Neon)
+3. Créer le schéma : `npm run db:push`
+4. Peupler le catalogue (~1450 cartes) : `npm run sync`
+5. Lancer le serveur de dev : `npm run dev`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Rafraîchir le catalogue
 
-## Learn More
+Le catalogue de cartes n'est jamais requêté en direct depuis l'app — il est mis en cache en DB et rafraîchi via :
 
-To learn more about Next.js, take a look at the following resources:
+- `npm run sync` en local, à la demande
+- Un cron Vercel quotidien (`vercel.json` → `/api/cron/sync-catalog`, protégé par le header `Authorization: Bearer $CRON_SECRET`) qui capte automatiquement les nouveaux sets
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Déploiement sur Vercel
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Importer le repo dans Vercel
+2. Ajouter l'intégration Postgres (Neon) depuis l'onglet Storage du projet → `POSTGRES_URL` est injecté automatiquement
+3. Définir `CRON_SECRET` dans les variables d'environnement du projet
+4. (Optionnel) Définir `SITE_PASSWORD` pour activer un Basic Auth léger si le site doit devenir semi-public
+5. Après le premier déploiement, lancer une fois `npm run db:push` puis `npm run sync` (en local avec `POSTGRES_URL` pointé sur la base de prod, ou via une invocation manuelle de `/api/cron/sync-catalog`) pour peupler le catalogue
