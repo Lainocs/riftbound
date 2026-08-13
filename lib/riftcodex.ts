@@ -75,7 +75,13 @@ async function fetchAllPages<T extends z.ZodTypeAny>(
 
   do {
     const url = `${BASE_URL}${path}?page=${page}&size=${PAGE_SIZE}`;
-    const res = await fetch(url, { headers: { accept: "application/json" } });
+    const res = await fetch(url, {
+      headers: {
+        accept: "application/json",
+        "user-agent":
+          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36",
+      },
+    });
     if (!res.ok) {
       throw new Error(`Riftcodex API error ${res.status} on ${url}`);
     }
