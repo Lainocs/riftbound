@@ -105,6 +105,13 @@ export async function getCards(filters: CardFilters) {
   return { items, total, page: filters.page, pageSize: PAGE_SIZE };
 }
 
+export async function getLastSyncedAt() {
+  const [row] = await db
+    .select({ syncedAtEpoch: sql<number | null>`extract(epoch from max(${cards.syncedAt}))` })
+    .from(cards);
+  return row?.syncedAtEpoch ? new Date(row.syncedAtEpoch * 1000) : null;
+}
+
 export async function getCollectionSummary() {
   const [row] = await db
     .select({

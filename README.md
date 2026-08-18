@@ -2,11 +2,13 @@
 
 Suivi personnel de collection de cartes Riftbound (TCG League of Legends) : grille filtrable de tout le catalogue, avec un toggle possédée / foil par carte.
 
+Live : https://riftbound.lainocs.fr
+
 ## Stack
 
 - Next.js (App Router) + Tailwind v4, déployable en un clic sur Vercel
 - Postgres (Vercel Postgres / intégration Neon) via [Drizzle ORM](https://orm.drizzle.team/)
-- Catalogue de cartes sourcé depuis l'API publique [Riftcodex](https://riftcodex.com/) (pas d'appel à chaque requête utilisateur — voir plus bas)
+- Catalogue de cartes sourcé depuis l'API publique [Riftcodex](https://riftcodex.com/) (jamais requêtée à chaque page vue — voir plus bas)
 
 ## Setup local
 
@@ -18,15 +20,16 @@ Suivi personnel de collection de cartes Riftbound (TCG League of Legends) : gril
 
 ## Rafraîchir le catalogue
 
-Le catalogue de cartes n'est jamais requêté en direct depuis l'app — il est mis en cache en DB et rafraîchi via :
+Le catalogue de cartes n'est jamais requêté en direct depuis les pages de l'app — il est mis en cache en DB et rafraîchi via deux voies :
 
-- `npm run sync` en local, à la demande
-- Un cron Vercel quotidien (`vercel.json` → `/api/cron/sync-catalog`, protégé par le header `Authorization: Bearer $CRON_SECRET`) qui capte automatiquement les nouveaux sets
+- **Bouton "Actualiser le catalogue"** dans l'app (visible dans le header) : le navigateur télécharge lui-même le catalogue depuis l'API Riftcodex (CORS ouvert), puis l'envoie par lots à des Server Actions qui font l'upsert en DB. C'est la voie normale d'utilisation.
+- **`npm run sync`** en local, en CLI, pour un refresh depuis ta machine.
+
+> Riftcodex est protégé par Cloudflare, qui bloque les requêtes serveur-à-serveur émises depuis les IP de Vercel (challenge JS, `cf-mitigated: challenge`). Un cron Vercel qui ferait l'appel côté serveur ne fonctionnerait donc jamais — d'où le choix du bouton (le fetch a lieu dans le navigateur, depuis une IP résidentielle normale) plutôt qu'un cron serveur.
 
 ## Déploiement sur Vercel
 
 1. Importer le repo dans Vercel
 2. Ajouter l'intégration Postgres (Neon) depuis l'onglet Storage du projet → `POSTGRES_URL` est injecté automatiquement
-3. Définir `CRON_SECRET` dans les variables d'environnement du projet
-4. (Optionnel) Définir `SITE_PASSWORD` pour activer un Basic Auth léger si le site doit devenir semi-public
-5. Après le premier déploiement, lancer une fois `npm run db:push` puis `npm run sync` (en local avec `POSTGRES_URL` pointé sur la base de prod, ou via une invocation manuelle de `/api/cron/sync-catalog`) pour peupler le catalogue
+3. (Optionnel) Définir `SITE_PASSWORD` pour activer un Basic Auth léger si le site doit devenir semi-public
+4. Après le premier déploiement, lancer une fois `npm run db:push` (en local avec `POSTGRES_URL` pointé sur la base de prod) pour créer le schéma, puis peupler le catalogue via le bouton "Actualiser le catalogue" dans l'app ou `npm run sync` en local

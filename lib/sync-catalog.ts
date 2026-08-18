@@ -51,12 +51,7 @@ function chunk<T>(items: T[], size: number): T[][] {
   return chunks;
 }
 
-export async function syncCatalog() {
-  const [remoteSets, remoteCards] = await Promise.all([
-    fetchAllSets(),
-    fetchAllCards(),
-  ]);
-
+export async function upsertSets(remoteSets: RiftcodexSet[]) {
   const setRows = remoteSets.map(toSetRow);
   for (const batch of chunk(setRows, 200)) {
     await db
@@ -71,7 +66,10 @@ export async function syncCatalog() {
         },
       });
   }
+  return { setsCount: remoteSets.length };
+}
 
+export async function upsertCards(remoteCards: RiftcodexCard[]) {
   const cardRows = remoteCards.map(toCardRow);
   for (const batch of chunk(cardRows, 200)) {
     await db
@@ -107,6 +105,20 @@ export async function syncCatalog() {
         },
       });
   }
+  return { cardsCount: remoteCards.length };
+}
 
-  return { setsCount: remoteSets.length, cardsCount: remoteCards.length };
+export async function upsertCatalog(remoteSets: RiftcodexSet[], remoteCards: RiftcodexCard[]) {
+  const { setsCount } = await upsertSets(remoteSets);
+  const { cardsCount } = await upsertCards(remoteCards);
+  return { setsCount, cardsCount };
+}
+
+export async function syncCatalog() {
+  const [remoteSets, remoteCards] = await Promise.all([
+    fetchAllSets(),
+    fetchAllCards(),
+  ]);
+
+  return upsertCatalog(remoteSets, remoteCards);
 }

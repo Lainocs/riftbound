@@ -1,9 +1,11 @@
 import { CardGrid } from "@/components/card-grid";
 import { FilterBar } from "@/components/filter-bar";
+import { RefreshCatalogButton } from "@/components/refresh-catalog-button";
 import {
   getCards,
   getCollectionSummary,
   getFilterOptions,
+  getLastSyncedAt,
   type CardFilters,
   type CollectionStatus,
   type SortDir,
@@ -52,13 +54,17 @@ export default async function Home({
   const resolvedParams = await searchParams;
   const filters = parseFilters(resolvedParams);
 
-  const [{ items, total, page, pageSize }, filterOptions, summary] = await Promise.all([
+  const [{ items, total, page, pageSize }, filterOptions, summary, lastSyncedAt] = await Promise.all([
     getCards(filters),
     getFilterOptions(),
     getCollectionSummary(),
+    getLastSyncedAt(),
   ]);
 
   const progressPct = summary.total ? Math.round((summary.owned / summary.total) * 100) : 0;
+  const lastSyncedLabel = lastSyncedAt
+    ? new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short" }).format(lastSyncedAt)
+    : null;
 
   return (
     <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-4 sm:px-6">
@@ -78,6 +84,7 @@ export default async function Home({
             style={{ width: `${progressPct}%` }}
           />
         </div>
+        <RefreshCatalogButton lastSyncedAt={lastSyncedLabel} />
       </header>
 
       <FilterBar options={filterOptions} />

@@ -3,7 +3,7 @@ import { z } from "zod";
 const BASE_URL = "https://api.riftcodex.com";
 const PAGE_SIZE = 100;
 
-const riftcodexCardSchema = z.object({
+export const riftcodexCardSchema = z.object({
   id: z.string(),
   name: z.string(),
   riftbound_id: z.string(),
@@ -43,7 +43,7 @@ const riftcodexCardSchema = z.object({
   }),
 });
 
-const riftcodexSetSchema = z.object({
+export const riftcodexSetSchema = z.object({
   id: z.string(),
   name: z.string(),
   set_id: z.string(),
