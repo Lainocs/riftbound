@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRef } from "react";
 
 import type { CardWithStatus } from "@/lib/db/queries";
+import { getFoilEligibility } from "@/lib/foil-rules";
 
 const MAX_TILT = 14;
 
@@ -15,6 +16,8 @@ export function Card({
   onToggle: (field: "owned" | "foil", value: boolean) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const foilEligibility = getFoilEligibility(card);
+  const showFoilShimmer = foilEligibility !== "never" && card.foil;
 
   function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
     const el = ref.current;
@@ -66,7 +69,7 @@ export function Card({
               {card.name}
             </div>
           )}
-          {card.foil && <div className="foil-overlay" />}
+          {showFoilShimmer && <div className="foil-overlay" />}
 
           <div className="info-caption pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-3 pt-8 opacity-0 transition-opacity duration-200">
             <p className="truncate text-sm font-medium text-foreground">{card.name}</p>
@@ -92,15 +95,27 @@ export function Card({
           >
             {card.owned ? "Possédée" : "Manquante"}
           </button>
-          <button
-            type="button"
-            onClick={() => onToggle("foil", !card.foil)}
-            className={`cursor-pointer rounded-md px-2 py-1.5 text-xs font-semibold transition-colors ${
-              card.foil ? "bg-white/10" : "bg-white/5 text-muted hover:bg-white/10"
-            }`}
-          >
-            <span className={card.foil ? "foil-badge" : ""}>Foil</span>
-          </button>
+
+          {foilEligibility === "toggleable" && (
+            <button
+              type="button"
+              onClick={() => onToggle("foil", !card.foil)}
+              className={`cursor-pointer rounded-md px-2 py-1.5 text-xs font-semibold transition-colors ${
+                card.foil ? "bg-white/10" : "bg-white/5 text-muted hover:bg-white/10"
+              }`}
+            >
+              <span className={card.foil ? "foil-badge" : ""}>Foil</span>
+            </button>
+          )}
+
+          {foilEligibility === "always" && (
+            <span
+              title="Toujours foil (tirage booster)"
+              className="rounded-md bg-white/10 px-2 py-1.5 text-xs font-semibold"
+            >
+              <span className="foil-badge">Foil</span>
+            </span>
+          )}
         </div>
       </div>
     </div>

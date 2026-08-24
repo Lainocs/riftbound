@@ -4,6 +4,7 @@ import { startTransition, useOptimistic } from "react";
 
 import { toggleCardStatus } from "@/app/actions";
 import type { CardWithStatus } from "@/lib/db/queries";
+import { getFoilEligibility } from "@/lib/foil-rules";
 
 import { Card } from "./card";
 import { useQueryParams } from "./use-query-params";
@@ -13,6 +14,14 @@ type ToggleAction = { cardId: string; field: "owned" | "foil"; value: boolean };
 function applyToggle(items: CardWithStatus[], action: ToggleAction) {
   return items.map((card) => {
     if (card.id !== action.cardId) return card;
+    const eligibility = getFoilEligibility(card);
+
+    if (eligibility === "never") {
+      return { ...card, owned: action.field === "owned" ? action.value : card.owned, foil: false };
+    }
+    if (eligibility === "always") {
+      return { ...card, owned: action.value, foil: action.value };
+    }
     if (action.field === "owned") {
       return { ...card, owned: action.value, foil: action.value ? card.foil : false };
     }
