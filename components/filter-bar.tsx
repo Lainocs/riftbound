@@ -17,7 +17,6 @@ const STATUS_OPTIONS: { value: string; label: string }[] = [
   { value: "all", label: "Toutes" },
   { value: "owned", label: "Possédées" },
   { value: "missing", label: "Manquantes" },
-  { value: "foil", label: "Foil uniquement" },
 ];
 
 const SORT_OPTIONS: { value: string; label: string }[] = [

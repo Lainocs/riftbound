@@ -5,7 +5,7 @@ import { cards, sets, userCardStatus } from "./schema";
 
 export const PAGE_SIZE = 60;
 
-export type CollectionStatus = "all" | "owned" | "missing" | "foil";
+export type CollectionStatus = "all" | "owned" | "missing";
 export type SortField = "name" | "collector_number" | "rarity" | "energy";
 export type SortDir = "asc" | "desc";
 
@@ -25,7 +25,6 @@ export type CardFilters = {
 
 export type CardWithStatus = typeof cards.$inferSelect & {
   owned: boolean;
-  foil: boolean;
 };
 
 const sortColumn = {
@@ -44,8 +43,6 @@ function buildWhere(filters: CardFilters): SQL | undefined {
     conditions.push(
       or(eq(userCardStatus.owned, false), isNull(userCardStatus.owned))!,
     );
-  } else if (filters.status === "foil") {
-    conditions.push(eq(userCardStatus.foil, true));
   }
 
   if (filters.rarity) conditions.push(eq(cards.rarity, filters.rarity));
@@ -77,7 +74,6 @@ export async function getCards(filters: CardFilters) {
     .select({
       card: cards,
       owned: sql<boolean>`coalesce(${userCardStatus.owned}, false)`,
-      foil: sql<boolean>`coalesce(${userCardStatus.foil}, false)`,
     })
     .from(cards)
     .leftJoin(userCardStatus, eq(cards.id, userCardStatus.cardId))
@@ -97,7 +93,6 @@ export async function getCards(filters: CardFilters) {
   const items: CardWithStatus[] = rows.map((row) => ({
     ...row.card,
     owned: row.owned,
-    foil: row.foil,
   }));
 
   const total = Number(countResult[0]?.count ?? 0);
@@ -117,7 +112,6 @@ export async function getCollectionSummary() {
     .select({
       total: sql<number>`count(*)`,
       owned: sql<number>`count(*) filter (where ${userCardStatus.owned} = true)`,
-      foil: sql<number>`count(*) filter (where ${userCardStatus.foil} = true)`,
     })
     .from(cards)
     .leftJoin(userCardStatus, eq(cards.id, userCardStatus.cardId));
@@ -125,7 +119,6 @@ export async function getCollectionSummary() {
   return {
     total: Number(row?.total ?? 0),
     owned: Number(row?.owned ?? 0),
-    foil: Number(row?.foil ?? 0),
   };
 }
 

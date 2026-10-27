@@ -58,7 +58,6 @@ export const userCardStatus = pgTable("user_card_status", {
     .primaryKey()
     .references(() => cards.id, { onDelete: "cascade" }),
   owned: boolean("owned").notNull().default(false),
-  foil: boolean("foil").notNull().default(false),
   updatedAt: timestamp("updated_at", { mode: "date" }).notNull().defaultNow(),
 });
 

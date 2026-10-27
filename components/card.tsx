@@ -4,20 +4,24 @@ import Image from "next/image";
 import { useRef } from "react";
 
 import type { CardWithStatus } from "@/lib/db/queries";
-import { getFoilEligibility } from "@/lib/foil-rules";
+import { isInherentlyFoil } from "@/lib/foil-rules";
 
 const MAX_TILT = 14;
 
+function cardmarketUrl(card: CardWithStatus) {
+  const query = encodeURIComponent(card.cleanName);
+  return `https://www.cardmarket.com/en/Riftbound/Products/Search?searchString=${query}`;
+}
+
 export function Card({
   card,
-  onToggle,
+  onToggleOwned,
 }: {
   card: CardWithStatus;
-  onToggle: (field: "owned" | "foil", value: boolean) => void;
+  onToggleOwned: (value: boolean) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const foilEligibility = getFoilEligibility(card);
-  const showFoilShimmer = foilEligibility !== "never" && card.foil;
+  const isFoil = isInherentlyFoil(card);
 
   function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
     const el = ref.current;
@@ -69,7 +73,7 @@ export function Card({
               {card.name}
             </div>
           )}
-          {showFoilShimmer && <div className="foil-overlay" />}
+          {isFoil && <div className="foil-overlay" />}
 
           <div className="info-caption pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-3 pt-8 opacity-0 transition-opacity duration-200">
             <p className="truncate text-sm font-medium text-foreground">{card.name}</p>
@@ -86,7 +90,7 @@ export function Card({
         <div className="pointer-events-auto flex items-center gap-1.5 border-t border-border bg-surface p-2">
           <button
             type="button"
-            onClick={() => onToggle("owned", !card.owned)}
+            onClick={() => onToggleOwned(!card.owned)}
             className={`flex-1 cursor-pointer rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${
               card.owned
                 ? "bg-accent-strong/20 text-accent-strong"
@@ -96,26 +100,15 @@ export function Card({
             {card.owned ? "Possédée" : "Manquante"}
           </button>
 
-          {foilEligibility === "toggleable" && (
-            <button
-              type="button"
-              onClick={() => onToggle("foil", !card.foil)}
-              className={`cursor-pointer rounded-md px-2 py-1.5 text-xs font-semibold transition-colors ${
-                card.foil ? "bg-white/10" : "bg-white/5 text-muted hover:bg-white/10"
-              }`}
-            >
-              <span className={card.foil ? "foil-badge" : ""}>Foil</span>
-            </button>
-          )}
-
-          {foilEligibility === "always" && (
-            <span
-              title="Toujours foil (tirage booster)"
-              className="rounded-md bg-white/10 px-2 py-1.5 text-xs font-semibold"
-            >
-              <span className="foil-badge">Foil</span>
-            </span>
-          )}
+          <a
+            href={cardmarketUrl(card)}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Voir sur Cardmarket"
+            className="cursor-pointer rounded-md bg-white/5 px-2 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-white/10 hover:text-foreground"
+          >
+            Cardmarket ↗
+          </a>
         </div>
       </div>
     </div>

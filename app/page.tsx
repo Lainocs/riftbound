@@ -14,7 +14,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const STATUS_VALUES: CollectionStatus[] = ["all", "owned", "missing", "foil"];
+const STATUS_VALUES: CollectionStatus[] = ["all", "owned", "missing"];
 const SORT_VALUES: SortField[] = ["name", "collector_number", "rarity", "energy"];
 
 function parseFilters(params: Record<string, string | string[] | undefined>): CardFilters {
@@ -75,7 +75,6 @@ export default async function Home({
           </h1>
           <p className="mt-1 text-sm text-muted">
             {summary.owned.toLocaleString("fr-FR")} / {summary.total.toLocaleString("fr-FR")} cartes possédées
-            {summary.foil > 0 && <> · {summary.foil.toLocaleString("fr-FR")} foil</>}
           </p>
         </div>
         <div className="h-2 w-full max-w-xs overflow-hidden rounded-full bg-surface-raised">

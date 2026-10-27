@@ -80,12 +80,14 @@ body {
 }
 
 /* ---- Foil shimmer overlay ---- */
+/* Cards that are inherently foil prints get a permanent, subtle ambient
+   sheen; hovering intensifies it into a cursor-tracked holo shimmer. */
 .foil-overlay {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  opacity: 0;
+  opacity: 0.2;
   mix-blend-mode: color-dodge;
   transition: opacity 260ms ease;
   background: conic-gradient(
@@ -106,32 +108,6 @@ body {
 
 .card-tilt.is-hovering .info-caption {
   opacity: 1;
-}
-
-.foil-badge {
-  background: conic-gradient(
-    from 0deg,
-    #ff5fa2,
-    #ffd75f,
-    #7dff9e,
-    #5fd7ff,
-    #a06bff,
-    #ff5fa2
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: foil-badge-spin 6s linear infinite;
-  background-size: 200% 200%;
-}
-
-@keyframes foil-badge-spin {
-  0% {
-    background-position: 0% 50%;
-  }
-  100% {
-    background-position: 200% 50%;
-  }
 }
 
 @keyframes fade-in {

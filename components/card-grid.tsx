@@ -2,31 +2,16 @@
 
 import { startTransition, useOptimistic } from "react";
 
-import { toggleCardStatus } from "@/app/actions";
+import { toggleOwned } from "@/app/actions";
 import type { CardWithStatus } from "@/lib/db/queries";
-import { getFoilEligibility } from "@/lib/foil-rules";
 
 import { Card } from "./card";
 import { useQueryParams } from "./use-query-params";
 
-type ToggleAction = { cardId: string; field: "owned" | "foil"; value: boolean };
+type ToggleAction = { cardId: string; value: boolean };
 
 function applyToggle(items: CardWithStatus[], action: ToggleAction) {
-  return items.map((card) => {
-    if (card.id !== action.cardId) return card;
-    const eligibility = getFoilEligibility(card);
-
-    if (eligibility === "never") {
-      return { ...card, owned: action.field === "owned" ? action.value : card.owned, foil: false };
-    }
-    if (eligibility === "always") {
-      return { ...card, owned: action.value, foil: action.value };
-    }
-    if (action.field === "owned") {
-      return { ...card, owned: action.value, foil: action.value ? card.foil : false };
-    }
-    return { ...card, foil: action.value, owned: action.value ? true : card.owned };
-  });
+  return items.map((card) => (card.id === action.cardId ? { ...card, owned: action.value } : card));
 }
 
 export function CardGrid({
@@ -44,10 +29,10 @@ export function CardGrid({
   const { updateParams, isPending } = useQueryParams();
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
-  function handleToggle(cardId: string, field: "owned" | "foil", value: boolean) {
+  function handleToggle(cardId: string, value: boolean) {
     startTransition(async () => {
-      applyOptimistic({ cardId, field, value });
-      await toggleCardStatus(cardId, field, value);
+      applyOptimistic({ cardId, value });
+      await toggleOwned(cardId, value);
     });
   }
 
@@ -64,7 +49,7 @@ export function CardGrid({
     <div className={`transition-opacity duration-200 ${isPending ? "opacity-60" : "opacity-100"}`}>
       <div className="grid grid-cols-2 gap-4 py-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
         {optimisticItems.map((card) => (
-          <Card key={card.id} card={card} onToggle={(field, value) => handleToggle(card.id, field, value)} />
+          <Card key={card.id} card={card} onToggleOwned={(value) => handleToggle(card.id, value)} />
         ))}
       </div>
 
