@@ -14,7 +14,7 @@ Live : https://riftbound.lainocs.fr
 
 1. Installer les dépendances : `npm install`
 2. Copier `.env.example` en `.env.local` et renseigner `POSTGRES_URL` (une base Postgres locale ou une base Neon)
-3. Créer le schéma : `npm run db:push`
+3. Créer le schéma : `npm run db:migrate`
 4. Peupler le catalogue (~1450 cartes) : `npm run sync`
 5. Lancer le serveur de dev : `npm run dev`
 
@@ -32,4 +32,14 @@ Le catalogue de cartes n'est jamais requêté en direct depuis les pages de l'ap
 1. Importer le repo dans Vercel
 2. Ajouter l'intégration Postgres (Neon) depuis l'onglet Storage du projet → `POSTGRES_URL` est injecté automatiquement
 3. (Optionnel) Définir `SITE_PASSWORD` pour activer un Basic Auth léger si le site doit devenir semi-public
-4. Après le premier déploiement, lancer une fois `npm run db:push` (en local avec `POSTGRES_URL` pointé sur la base de prod) pour créer le schéma, puis peupler le catalogue via le bouton "Actualiser le catalogue" dans l'app ou `npm run sync` en local
+4. Après le premier déploiement, lancer une fois `npm run db:migrate` pour créer le schéma, puis peupler le catalogue via le bouton "Actualiser le catalogue" dans l'app ou `npm run sync` en local
+
+## Changer le schéma de la base
+
+1. Modifier le schéma Drizzle, puis `npm run db:generate`.
+2. Relire le fichier SQL créé dans `drizzle/`, et le commiter avec le code.
+3. Au déploiement sur le VPS, la migration est appliquée avant la mise en ligne, après un export de la base.
+   Une migration qui supprime des données est refusée tant que son fichier ne contient pas `-- destructif-confirmé`.
+
+En local : `npm run db:migrate`. Ne plus utiliser `drizzle-kit push` sur la base de production.
+Une colonne renommée ou supprimée se fait en deux déploiements : l'ancien code tourne encore pendant la migration.
