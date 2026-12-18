@@ -12,9 +12,15 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const description = "Suivi de collection de cartes Riftbound : cartes possédées, manquantes et progression par set.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://riftbound.lainocs.fr"),
   title: "Riftbound Collection",
-  description: "Suivi de collection de cartes Riftbound",
+  description,
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", url: "/", siteName: "Riftbound Collection", locale: "fr_FR", title: "Riftbound Collection", description },
+  twitter: { card: "summary", title: "Riftbound Collection", description },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
