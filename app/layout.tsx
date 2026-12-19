@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: "/" },
   openGraph: { type: "website", url: "/", siteName: "Riftbound Collection", locale: "fr_FR", title: "Riftbound Collection", description },
-  twitter: { card: "summary", title: "Riftbound Collection", description },
+  twitter: { card: "summary_large_image", title: "Riftbound Collection", description },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
